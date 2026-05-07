@@ -155,9 +155,10 @@ class Posts extends CI_Controller {
             // Delete old image
             $old_post = $this->Post_model->get_by_id($id);
             if ($old_post->image) {
-                $old_image_path = './uploads/' . $old_post->image;
+                $old_img_name = str_replace('posts/', '', $old_post->image);
+                $old_image_path = './uploads/posts/' . $old_img_name;
                 if (file_exists($old_image_path)) {
-                    unlink($old_image_path);
+                    @unlink($old_image_path);
                 }
             }
 
@@ -165,7 +166,7 @@ class Posts extends CI_Controller {
             $upload_result = $this->_upload_image();
             
             if ($upload_result['status']) {
-                $data['image'] = 'posts/' . $upload_result['file_name'];
+                $data['image'] = $upload_result['file_name'];
             } else {
                 $this->session->set_flashdata('error', $upload_result['error']);
                 redirect('posts/edit/' . $id);
@@ -199,9 +200,11 @@ class Posts extends CI_Controller {
 
         // Delete image if exists
         if ($post->image) {
-            $image_path = './uploads/' . $post->image;
+            // Check if image already has 'posts/' prefix (from previous bug)
+            $img_name = str_replace('posts/', '', $post->image);
+            $image_path = './uploads/posts/' . $img_name;
             if (file_exists($image_path)) {
-                unlink($image_path);
+                @unlink($image_path);
             }
         }
 
